@@ -1,0 +1,9 @@
+# ASUS TUF Gaming M3 Gen II: user access to the configuration interface (USB interface 2).
+# The keyboard and pointer interfaces are left untouched.
+# All ATTRS/SUBSYSTEMS keys in a single udev rule must match the same parent node.
+# bInterfaceNumber lives on the interface node and idVendor/idProduct on the device node,
+# so the match is split into two steps.
+SUBSYSTEM!="hidraw", GOTO="tufm3_end"
+ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1a9b", ENV{TUFM3_DEV}="1"
+ENV{TUFM3_DEV}=="1", SUBSYSTEMS=="usb", ATTRS{bInterfaceNumber}=="02", TAG+="uaccess"
+LABEL="tufm3_end"

@@ -1,0 +1,14 @@
+[package]
+name = "tufm3ctl"
+version = "0.1.0"
+edition = "2024"
+description = "Linux configuration tool for the ASUS TUF Gaming M3 Gen II mouse"
+license = "MIT"
+repository = "https://github.com/dinler03/tufm3ctl"
+readme = "README.md"
+keywords = ["asus", "mouse", "rgb", "hidraw", "linux"]
+categories = ["command-line-utilities", "hardware-support"]
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+libc = "0.2.191"
