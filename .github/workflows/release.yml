@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 dinler03
+#
+# Builds a static Linux binary and publishes a GitHub release whenever a tag
+# like v0.1.1 is pushed.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust musl target
+        run: rustup target add x86_64-unknown-linux-musl
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build static binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Package
+        run: |
+          NAME="tufm3ctl-${GITHUB_REF_NAME}-linux-x86_64"
+          mkdir "$NAME"
+          cp target/x86_64-unknown-linux-musl/release/tufm3ctl "$NAME/"
+          cp LICENSE README.md README.tr.md 70-asus-tuf-m3-gen2.rules install.sh "$NAME/"
+          tar czf "$NAME.tar.gz" "$NAME"
+          sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256"
+          echo "ASSET=$NAME.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$ASSET" "$ASSET.sha256" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Prebuilt static x86_64 Linux binary (runs on any distribution). Extract the archive, run \`sudo ./install.sh\` once to install the udev rule, then use \`./tufm3ctl info\`. Licensed under GPL-3.0-or-later."

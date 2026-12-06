@@ -21,6 +21,19 @@
 
 ## Kurulum
 
+### Derlenmiş dosya
+
+[Releases](https://github.com/dinler03/tufm3ctl/releases) sayfasından `tufm3ctl-<sürüm>-linux-x86_64.tar.gz` dosyasını indirin. Statik bir dosyadır ve her x86_64 Linux dağıtımında çalışır.
+
+```bash
+tar xzf tufm3ctl-*-linux-x86_64.tar.gz
+cd tufm3ctl-*-linux-x86_64
+sudo ./install.sh        # udev kuralını kurar (bir kez)
+./tufm3ctl info
+```
+
+### Kaynaktan derleme
+
 ```bash
 git clone https://github.com/dinler03/tufm3ctl.git
 cd tufm3ctl

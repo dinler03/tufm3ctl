@@ -21,6 +21,19 @@ A command-line tool for configuring the **ASUS TUF Gaming M3 Gen II** mouse (USB
 
 ## Installation
 
+### Prebuilt binary
+
+Download `tufm3ctl-<version>-linux-x86_64.tar.gz` from the [Releases](https://github.com/dinler03/tufm3ctl/releases) page. It is a static binary and runs on any x86_64 Linux distribution.
+
+```bash
+tar xzf tufm3ctl-*-linux-x86_64.tar.gz
+cd tufm3ctl-*-linux-x86_64
+sudo ./install.sh        # installs the udev rule (once)
+./tufm3ctl info
+```
+
+### Build from source
+
 ```bash
 git clone https://github.com/dinler03/tufm3ctl.git
 cd tufm3ctl
