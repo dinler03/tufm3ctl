@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 dinler03
+
 //! hidraw access: locates the device via sysfs and exchanges 64-byte request/response packets.
 
 use crate::proto::{Packet, PACKET};

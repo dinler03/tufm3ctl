@@ -106,4 +106,4 @@ The device protocol is documented publicly by the [libratbag](https://github.com
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). A Turkish summary is available in [LICENSE.tr.md](LICENSE.tr.md); the English text is the legally binding one.

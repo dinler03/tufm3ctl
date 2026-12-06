@@ -1,11 +1,25 @@
-# MIT Lisansı (Türkçe çeviri)
+# GNU Genel Kamu Lisansı v3.0 veya sonrası (Türkçe özet)
 
-> Bu çeviri yalnızca bilgilendirme amaçlıdır. Hukuki bağlayıcılığı olan metin, [LICENSE](LICENSE) dosyasındaki İngilizce sürümdür; çelişki hâlinde İngilizce metin geçerlidir.
+> Bu dosya yalnızca bilgilendirme amaçlı, resmî olmayan bir özettir ve lisansın yerine geçmez. Hukuki bağlayıcılığı olan tek metin, [LICENSE](LICENSE) dosyasındaki İngilizce GNU GPL v3 metnidir; çelişki hâlinde o metin geçerlidir. (Free Software Foundation, GPL'nin resmî olmayan çevirilerini hukuki olarak geçerli saymaz.)
 
-Telif Hakkı (c) 2026 dinler03
+Telif Hakkı (C) 2026 dinler03
 
-Bu yazılımın ve ilgili belge dosyalarının ("Yazılım") bir kopyasını edinen herkese, Yazılım üzerinde; kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisans verme ve/veya kopyalarını satma haklarını da kapsayan ancak bunlarla sınırlı olmayan her türlü kısıtlama olmaksızın işlem yapma ve Yazılımın sağlandığı kişilere aşağıdaki koşullar altında aynısını yapma izni, ücretsiz olarak verilmiştir:
+**tufm3ctl**, GNU Genel Kamu Lisansı'nın 3. sürümü veya (tercihinize bağlı olarak) daha sonraki herhangi bir sürümü kapsamında lisanslanmıştır (SPDX: `GPL-3.0-or-later`). Bu lisans tüm projeyi kapsar: kaynak kod, `install.sh`, udev kuralı ve belgeler.
 
-Yukarıdaki telif hakkı bildirimi ve bu izin bildirimi, Yazılımın tüm kopyalarına veya önemli bölümlerine eklenecektir.
+## Kısaca ne anlama gelir?
 
-YAZILIM, "OLDUĞU GİBİ" SUNULMAKTADIR; TİCARİ ELVERİŞLİLİK, BELİRLİ BİR AMACA UYGUNLUK VE HAK İHLALİ YAPILMAMASI DAHİL ANCAK BUNLARLA SINIRLI OLMAMAK ÜZERE, AÇIK VEYA ZIMNİ HİÇBİR GARANTİ VERİLMEMEKTEDİR. YAZARLAR VEYA TELİF HAKKI SAHİPLERİ, YAZILIMDAN, YAZILIMIN KULLANILMASINDAN VEYA YAZILIMLA İLGİLİ DİĞER İŞLEMLERDEN KAYNAKLANAN VEYA BUNLARLA BAĞLANTILI OLARAK ORTAYA ÇIKAN HİÇBİR TALEP, ZARAR VEYA DİĞER YÜKÜMLÜLÜKTEN, İSTER SÖZLEŞME, İSTER HAKSIZ FİİL, İSTER BAŞKA BİR HUKUKİ SEBEPLE OLSUN, SORUMLU TUTULAMAZ.
+Bu yazılımı şunlar için özgürce kullanabilirsiniz:
+
+- istediğiniz amaçla **çalıştırabilir**,
+- kaynak kodunu **inceleyebilir ve değiştirebilir**,
+- özgürce **kopyalayıp dağıtabilirsiniz**,
+- değiştirdiğiniz sürümleri de **dağıtabilirsiniz**.
+
+Karşılığında şu koşullar geçerlidir:
+
+- Yazılımı (değiştirilmiş veya değiştirilmemiş) dağıtırsanız, alıcılara **aynı GPL lisansıyla** ve **kaynak kodunu** vermeniz gerekir (copyleft).
+- Telif hakkı ve lisans bildirimlerini korumalısınız.
+- Değişiklik yaptıysanız bunu belirtmelisiniz.
+- Yazılım **hiçbir garanti olmaksızın** "olduğu gibi" sunulur.
+
+Tam ve bağlayıcı koşullar için [LICENSE](LICENSE) dosyasını okuyun veya <https://www.gnu.org/licenses/gpl-3.0.html> adresine bakın.

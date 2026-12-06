@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 dinler03
+
 //! Pure (I/O-free) protocol layer: builds and parses 64-byte request/response packets.
 //!
 //! Packet layout (ASUS vendor interface, no report ID):

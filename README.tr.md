@@ -106,4 +106,4 @@ Cihaz protokolü [libratbag](https://github.com/libratbag/libratbag) projesi tar
 
 ## Lisans
 
-[MIT](LICENSE) (Türkçe çeviri: [LICENSE.tr.md](LICENSE.tr.md))
+[GNU Genel Kamu Lisansı v3.0 veya sonrası](LICENSE) (GPL-3.0-or-later) kapsamında lisanslanmıştır. Türkçe özet için [LICENSE.tr.md](LICENSE.tr.md) dosyasına bakın; hukuki olarak geçerli olan İngilizce metindir.

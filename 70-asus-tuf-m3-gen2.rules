@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 dinler03
 # ASUS TUF Gaming M3 Gen II: user access to the configuration interface (USB interface 2).
 # The keyboard and pointer interfaces are left untouched.
 # All ATTRS/SUBSYSTEMS keys in a single udev rule must match the same parent node.
