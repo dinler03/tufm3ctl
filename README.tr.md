@@ -120,3 +120,5 @@ Cihaz protokolü [libratbag](https://github.com/libratbag/libratbag) projesi tar
 ## Lisans
 
 [GNU Genel Kamu Lisansı v3.0 veya sonrası](LICENSE) (GPL-3.0-or-later) kapsamında lisanslanmıştır. Türkçe özet için [LICENSE.tr.md](LICENSE.tr.md) dosyasına bakın; hukuki olarak geçerli olan İngilizce metindir.
+
+Hazır binary içindeki üçüncü taraf kodların lisansları [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) dosyasında listelenmiştir.

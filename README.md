@@ -120,3 +120,5 @@ The device protocol is documented publicly by the [libratbag](https://github.com
 ## License
 
 Licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). A Turkish summary is available in [LICENSE.tr.md](LICENSE.tr.md); the English text is the legally binding one.
+
+Licenses of the third-party code in the prebuilt binary are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
