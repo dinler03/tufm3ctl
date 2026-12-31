@@ -90,7 +90,7 @@ tufm3ctl save                                   # ayarları fareye kaydet
 
 Varsayılan olarak her değişiklik fare belleğine de kaydedilir. Değişikliği geçici uygulamak için `--no-save` kullanın.
 
-**LED modları:** `static`, `breathing`, `cycle`, `rainbow`, `reactive`, `custom`, `battery`. Parlaklık 0–100 (yüzde).
+**LED modları:** `static`, `breathing`, `cycle`, `reactive`. Parlaklık 0–100 (yüzde).
 
 **Tuşlar:** `left`, `right`, `middle`, `back`, `forward`, `dpi`, `wheel-up`, `wheel-down`.
 
@@ -136,9 +136,8 @@ tufm3ctl raw 12,03,00
 
 ## Durum
 
-Donanımda doğrulananlar: DPI, yoklama hızı, debounce, açı yakalama, tuş atama, sabit ve nefes alma aydınlatması, profil geçişi.
-Henüz doğrulanmayanlar: diğer aydınlatma efektleri.
-Desteklenmeyenler: makrolar.
+Donanımda doğrulananlar: DPI, yoklama hızı, debounce, açı yakalama, tuş atama, dört aydınlatma efektinin tamamı ve profil geçişi.
+Desteklenmeyenler: makrolar. Fare, protokoldeki gökkuşağı, özel ve pil efektleriyle sağ yan geri/ileri işlevlerine de yanıt vermediği için bunlar sunulmaz.
 
 Sürümler arasındaki değişiklikler için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 

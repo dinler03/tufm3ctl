@@ -36,7 +36,7 @@ enum Cmd {
     Snapping { state: OnOff },
     /// Lighting; with no options, shows the current state
     Led {
-        /// static, breathing, cycle, rainbow, reactive, custom, battery
+        /// static, breathing, cycle, reactive
         #[arg(long)]
         mode: Option<String>,
         /// RRGGBB (e.g. ff0000)

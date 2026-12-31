@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+### Removed
+
+Options that do not work on this mouse, from both programs:
+
+- the rainbow, custom and battery lighting effects (the mouse does not answer),
+- the "back (right side)" and "forward (right side)" button actions (the mouse stores them as "disabled"). If you assigned one of these with 0.2.0, assign that button again.
+
+### Verified
+
+- The color cycle and reactive effects were checked on the mouse.
+
 ## 0.2.0
 
 ### Added

@@ -90,7 +90,7 @@ tufm3ctl save                                   # write settings to the mouse
 
 By default every change is also saved to the mouse's memory. Pass `--no-save` to apply a change temporarily.
 
-**LED modes:** `static`, `breathing`, `cycle`, `rainbow`, `reactive`, `custom`, `battery`. Brightness is 0–100 (percent).
+**LED modes:** `static`, `breathing`, `cycle`, `reactive`. Brightness is 0–100 (percent).
 
 **Buttons:** `left`, `right`, `middle`, `back`, `forward`, `dpi`, `wheel-up`, `wheel-down`.
 
@@ -136,9 +136,8 @@ tufm3ctl raw 12,03,00
 
 ## Status
 
-Verified on hardware: DPI, polling rate, debounce, angle snapping, button remapping, static and breathing lighting, and profile switching.
-Not yet verified: the other lighting effects.
-Not supported: macros.
+Verified on hardware: DPI, polling rate, debounce, angle snapping, button remapping, all four lighting effects, and profile switching.
+Not supported: macros. The mouse also ignores the protocol's rainbow, custom and battery effects and the right-side back/forward actions, so they are not offered.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed between versions.
 

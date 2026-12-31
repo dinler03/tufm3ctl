@@ -368,8 +368,6 @@ fn button_label(lang: Lang, name: &str) -> &str {
         "dpi-target" => ("DPI target (hold)", "DPI hedefleme (basılı tut)"),
         "wheel-up" => ("Wheel up", "Tekerlek yukarı"),
         "wheel-down" => ("Wheel down", "Tekerlek aşağı"),
-        "back-r" => ("Back (right side)", "Geri (sağ yan)"),
-        "forward-r" => ("Forward (right side)", "İleri (sağ yan)"),
         other => return other,
     };
     lang.pick(en, tr)

@@ -189,40 +189,28 @@ pub fn req_set_snapping(on: bool) -> Packet {
 
 // ------------------------------------------------------------------- LED
 
+/// Effects this mouse accepts. The protocol also has rainbow (3), custom (5) and
+/// battery (6), but the M3 Gen II does not answer to them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LedMode {
     Static = 0,
     Breathing = 1,
     Cycle = 2,
-    Rainbow = 3,
     Reactive = 4,
-    Custom = 5,
-    Battery = 6,
 }
 
 impl LedMode {
-    pub const ALL: [LedMode; 7] = [
-        Self::Static,
-        Self::Breathing,
-        Self::Cycle,
-        Self::Rainbow,
-        Self::Reactive,
-        Self::Custom,
-        Self::Battery,
-    ];
+    pub const ALL: [LedMode; 4] = [Self::Static, Self::Breathing, Self::Cycle, Self::Reactive];
     pub fn from_u8(v: u8) -> Option<Self> {
-        Self::ALL.get(v as usize).copied()
+        Self::ALL.into_iter().find(|m| *m as u8 == v)
     }
     pub fn name(self) -> &'static str {
-        [
-            "static",
-            "breathing",
-            "cycle",
-            "rainbow",
-            "reactive",
-            "custom",
-            "battery",
-        ][self as usize]
+        match self {
+            Self::Static => "static",
+            Self::Breathing => "breathing",
+            Self::Cycle => "cycle",
+            Self::Reactive => "reactive",
+        }
     }
     pub fn from_name(s: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|m| m.name() == s)
@@ -299,8 +287,9 @@ pub const DISABLED: Binding = Binding {
     kind: ActionKind::Button,
 };
 
-/// Mouse/special action targets (kind = Button).
-pub const BUTTON_TARGETS: [(&str, u8); 11] = [
+/// Mouse/special action targets (kind = Button). The right-side back/forward codes
+/// (0xe1, 0xe2) are left out: the M3 Gen II stores them as "disabled".
+pub const BUTTON_TARGETS: [(&str, u8); 9] = [
     ("left", 0xf0),
     ("right", 0xf1),
     ("middle", 0xf2),
@@ -310,8 +299,6 @@ pub const BUTTON_TARGETS: [(&str, u8); 11] = [
     ("dpi-target", 0xe7),
     ("wheel-up", 0xe8),
     ("wheel-down", 0xe9),
-    ("back-r", 0xe1),
-    ("forward-r", 0xe2),
 ];
 
 pub fn req_get_buttons() -> Packet {
@@ -547,5 +534,16 @@ mod tests {
             (p.profile, p.dpi_slot, p.fw_primary),
             (1, Some(2), (1, 2, 3))
         );
+    }
+
+    #[test]
+    fn options_the_mouse_ignores_are_not_offered() {
+        for name in ["rainbow", "custom", "battery"] {
+            assert!(LedMode::from_name(name).is_none(), "{name}");
+        }
+        for name in ["back-r", "forward-r"] {
+            assert!(parse_target(name).is_none(), "{name}");
+        }
+        assert_eq!(LedMode::from_u8(4), Some(LedMode::Reactive));
     }
 }

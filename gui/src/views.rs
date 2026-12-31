@@ -33,13 +33,10 @@ fn mode_text(lang: Lang, mode: LedMode) -> (&'static str, &'static str) {
             ("Color cycle", "Moves through colors"),
             ("Renk döngüsü", "Renkler sırayla geçer"),
         ),
-        LedMode::Rainbow => (("Rainbow", "Spectrum wave"), ("Gökkuşağı", "Renk dalgası")),
         LedMode::Reactive => (
             ("Reactive", "Lights on click"),
             ("Tepkili", "Tıklayınca yanar"),
         ),
-        LedMode::Custom => (("Custom", "Stored pattern"), ("Özel", "Kayıtlı desen")),
-        LedMode::Battery => (("Battery", "Charge indicator"), ("Pil", "Şarj göstergesi")),
     };
     if lang == Lang::Tr { tr } else { en }
 }
@@ -102,17 +99,7 @@ pub fn lighting(ui: &mut egui::Ui, lang: Lang, led: &mut Led) {
                 }
             });
         let about = mode_text(lang, led.mode).1;
-        if matches!(led.mode, LedMode::Static | LedMode::Breathing) {
-            ui.label(muted(about));
-        } else {
-            ui.label(muted(format!(
-                "{about}. {}",
-                lang.pick(
-                    "Not yet verified on this mouse.",
-                    "Bu farede henüz doğrulanmadı."
-                )
-            )));
-        }
+        ui.label(muted(about));
     });
 
     section(ui, |ui| {

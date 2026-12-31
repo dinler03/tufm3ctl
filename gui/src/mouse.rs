@@ -19,9 +19,7 @@ const EDGE: Color32 = Color32::from_rgb(0x4a, 0x4e, 0x57);
 pub fn light(led: &Led, t: f64) -> Color32 {
     let [r, g, b] = led.rgb;
     let base = match led.mode {
-        LedMode::Cycle | LedMode::Rainbow => {
-            egui::ecolor::Hsva::new((t / 6.0).fract() as f32, 0.85, 1.0, 1.0).into()
-        }
+        LedMode::Cycle => egui::ecolor::Hsva::new((t / 6.0).fract() as f32, 0.85, 1.0, 1.0).into(),
         _ => Color32::from_rgb(r, g, b),
     };
     let pulse = match led.mode {
@@ -33,7 +31,7 @@ pub fn light(led: &Led, t: f64) -> Color32 {
 }
 
 pub fn animated(mode: LedMode) -> bool {
-    matches!(mode, LedMode::Breathing | LedMode::Cycle | LedMode::Rainbow)
+    matches!(mode, LedMode::Breathing | LedMode::Cycle)
 }
 
 /// Right half of the shell from nose to tail; the left half mirrors it.
