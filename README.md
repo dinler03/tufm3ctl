@@ -2,50 +2,76 @@
 
 [Türkçe](README.tr.md)
 
-A command-line tool for configuring the **ASUS TUF Gaming M3 Gen II** mouse (USB `0b05:1a9b`) on Linux, written in Rust. It talks to the mouse directly through `hidraw`, so no kernel module or background daemon is needed.
+Configure the **ASUS TUF Gaming M3 Gen II** mouse (USB `0b05:1a9b`) on Linux, with a graphical interface or from the command line. Written in Rust. It talks to the mouse directly through `hidraw`, so no kernel module or background daemon is needed.
+
+<a href="https://github.com/dinler03/tufm3ctl/releases/latest/download/tufm3ctl-linux-x86_64.tar.gz"><img src="docs/download-en.svg" alt="Download for Linux" width="300" height="56"></a>
+
+x86_64. See [Installation](#installation) for the three commands that follow the download.
+
+## Screenshots
+
+![Lighting page](docs/screenshots/en-lighting.png)
+
+![Button assignment page](docs/screenshots/en-buttons.png)
+
+![Performance page](docs/screenshots/en-performance.png)
 
 ## Features
 
-- DPI presets (4 slots, 100–8000 in steps of 50)
+- DPI levels (4 slots, 100–8000 in steps of 50)
 - Polling rate (125 / 250 / 500 / 1000 Hz)
-- Button debounce time and angle snapping
-- RGB lighting: mode, color and brightness
-- Button remapping (mouse buttons, keyboard keys, or disabled)
+- Click response time (debounce) and angle snapping
+- RGB lighting: effect, color and brightness, previewed on screen
+- Button remapping: mouse actions, keyboard keys, or disabled
 - Onboard profiles (3) and saving settings to the mouse's memory
-- Raw packet access for protocol research
+- Graphical interface in English and Turkish
+- Command-line tool, including raw packet access for protocol research
 
 ## Requirements
 
-- Linux with `hidraw` and `udev`
-- Rust toolchain (edition 2024) to build
+- x86_64 Linux with `hidraw` and `udev`
+- Graphical interface: glibc 2.35 or newer (Ubuntu 22.04 and later, or similar), OpenGL, and a Wayland or X11 desktop
+- Command-line tool: no further requirements (statically linked)
 
 ## Installation
 
-### Prebuilt binary
+### Prebuilt download
 
-Download `tufm3ctl-<version>-linux-x86_64.tar.gz` from the [Releases](https://github.com/dinler03/tufm3ctl/releases) page. It is a static binary and runs on any x86_64 Linux distribution.
+[Download the latest release](https://github.com/dinler03/tufm3ctl/releases/latest/download/tufm3ctl-linux-x86_64.tar.gz), then:
 
 ```bash
-tar xzf tufm3ctl-*-linux-x86_64.tar.gz
+tar xzf tufm3ctl-linux-x86_64.tar.gz
 cd tufm3ctl-*-linux-x86_64
-sudo ./install.sh        # installs the udev rule (once)
-./tufm3ctl info
+sudo ./install.sh
 ```
 
+This installs the udev rule, both programs (in `/usr/local/bin`) and the **TUF M3 Gen II** entry in your application menu. To remove them again, run `sudo ./install.sh --uninstall`.
+
+The udev rule grants the logged-in user access to the mouse's configuration interface only, not to the keyboard or pointer interfaces. If access is still denied afterwards, unplug and replug the mouse.
+
 ### Build from source
+
+Needs a current stable Rust toolchain.
 
 ```bash
 git clone https://github.com/dinler03/tufm3ctl.git
 cd tufm3ctl
-cargo build --release
+cargo build --release --workspace
 sudo ./install.sh
 ```
 
-`install.sh` installs a udev rule that grants the logged-in user access to the mouse's configuration interface only (not the keyboard or pointer interfaces). If access is still denied afterwards, unplug and replug the mouse.
+## Graphical interface
 
-The binary is `target/release/tufm3ctl`.
+Start **TUF M3 Gen II** from the application menu, or run `tufm3ctl-gui`.
 
-## Usage
+- Click a button on the mouse drawing to change what it does.
+- Changes are sent only when you press **Apply** (or Ctrl+S).
+- **Keep after unplugging** stores them in the mouse's own memory.
+- At least one button always has to remain a left click.
+
+The interface follows your system language (Turkish or English) and can be switched at the top right. Profiles are numbered 1–3 here and 0–2 on the command line.
+
+## Command line
 
 ```bash
 tufm3ctl info                                   # show all current settings
@@ -78,22 +104,27 @@ By default every change is also saved to the mouse's memory. Pass `--no-save` to
 src/
   proto.rs    Pure protocol layer: builds and parses 64-byte packets, validates values. No I/O.
   device.rs   Finds the configuration interface via sysfs and exchanges packets over hidraw.
-  main.rs     clap-based CLI that ties the two together.
+  config.rs   Reads a whole profile and writes back only what changed.
+  lib.rs      The library shared by both programs.
+  main.rs     Command-line interface (clap).
+gui/          Graphical interface (egui), a separate crate so the CLI stays small.
+packaging/    Application menu entry and icon.
 70-asus-tuf-m3-gen2.rules   udev rule (uaccess) for the configuration interface
-install.sh                  installs the udev rule
+install.sh                  installs the rule, the programs and the menu entry
 ```
 
 The mouse exposes three USB interfaces. Interfaces 0 and 1 are the standard keyboard and pointer; **interface 2** is a vendor-defined HID interface (usage page `0xFF01`, 64-byte reports, no report ID) used for configuration. `device.rs` locates it by matching the HID ID and the USB interface number.
 
 Each request is a 64-byte packet: a little-endian 16-bit command followed by parameters. The mouse answers with one 64-byte packet; the code `0xAAFF` signals an error or a sleeping device. Setting commands change the live state, and a separate save command persists it to the mouse.
 
-`proto.rs` has no side effects, so the whole protocol layer is covered by unit tests that run without hardware.
+`proto.rs` has no side effects, and the change planning in `config.rs` is pure as well, so both are covered by unit tests that run without hardware.
 
 ## Development
 
 ```bash
-cargo build
-cargo test            # unit tests, no mouse required
+cargo build --workspace
+cargo test --workspace   # unit tests, no mouse required
+cargo run -p tufm3ctl-gui
 cargo test dpi_       # run a subset
 ```
 
@@ -105,9 +136,11 @@ tufm3ctl raw 12,03,00
 
 ## Status
 
-Verified on hardware: DPI, polling rate, debounce, angle snapping, button remapping, and static/breathing LED modes.
-Not yet verified: the remaining LED modes and profile switching.
+Verified on hardware: DPI, polling rate, debounce, angle snapping, button remapping, static and breathing lighting, and profile switching.
+Not yet verified: the other lighting effects.
 Not supported: macros.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed between versions.
 
 ## Disclaimer
 
@@ -121,4 +154,4 @@ The device protocol is documented publicly by the [libratbag](https://github.com
 
 Licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). A Turkish summary is available in [LICENSE.tr.md](LICENSE.tr.md); the English text is the legally binding one.
 
-Licenses of the third-party code in the prebuilt binary are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+Licenses of the third-party code and fonts in the prebuilt binaries are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

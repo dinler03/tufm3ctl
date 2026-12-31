@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TUF M3 Gen II
+Comment=Configure the ASUS TUF Gaming M3 Gen II mouse
+Comment[tr]=ASUS TUF Gaming M3 Gen II faresini ayarlayın
+Exec=tufm3ctl-gui
+Icon=tufm3ctl-gui
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=mouse;fare;dpi;rgb;asus;

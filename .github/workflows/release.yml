@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 dinler03
 #
-# Builds a static Linux binary and publishes a GitHub release whenever a tag
-# like v0.1.1 is pushed.
+# Builds the Linux download and publishes a GitHub release whenever a tag like
+# v0.2.0 is pushed.
 name: release
 
 on:
@@ -14,29 +14,39 @@ permissions:
 
 jobs:
   build-and-release:
-    runs-on: ubuntu-latest
+    # An older runner keeps the graphical interface usable on older distributions (glibc).
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust musl target
-        run: rustup target add x86_64-unknown-linux-musl
+      - name: Install Rust
+        run: |
+          rustup update stable && rustup default stable
+          rustup target add x86_64-unknown-linux-musl
 
       - name: Test
-        run: cargo test --locked
+        run: cargo test --workspace --locked
 
-      - name: Build static binary
-        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - name: Build
+        run: |
+          cargo build --release --locked -p tufm3ctl --target x86_64-unknown-linux-musl
+          cargo build --release --locked -p tufm3ctl-gui
 
       - name: Package
         run: |
           NAME="tufm3ctl-${GITHUB_REF_NAME}-linux-x86_64"
-          mkdir "$NAME"
-          cp target/x86_64-unknown-linux-musl/release/tufm3ctl "$NAME/"
-          cp LICENSE LICENSE.tr.md THIRD-PARTY-LICENSES.md README.md README.tr.md 70-asus-tuf-m3-gen2.rules install.sh "$NAME/"
+          mkdir -p "$NAME/packaging" "$NAME/docs"
+          cp target/x86_64-unknown-linux-musl/release/tufm3ctl target/release/tufm3ctl-gui "$NAME/"
+          strip "$NAME/tufm3ctl" "$NAME/tufm3ctl-gui"
+          cp LICENSE LICENSE.tr.md THIRD-PARTY-LICENSES.md CHANGELOG.md README.md README.tr.md 70-asus-tuf-m3-gen2.rules install.sh "$NAME/"
+          cp packaging/* "$NAME/packaging/"
+          cp -r docs/. "$NAME/docs/"
           cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$NAME/"
-          tar czf "$NAME.tar.gz" "$NAME"
-          sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256"
-          echo "ASSET=$NAME.tar.gz" >> "$GITHUB_ENV"
+          # The file name carries no version, so the download link in the README never changes.
+          ASSET=tufm3ctl-linux-x86_64.tar.gz
+          tar czf "$ASSET" "$NAME"
+          sha256sum "$ASSET" > "$ASSET.sha256"
+          echo "ASSET=$ASSET" >> "$GITHUB_ENV"
 
       - name: Create release
         env:
@@ -46,4 +56,4 @@ jobs:
             "$ASSET" "$ASSET.sha256" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
-            --notes "Prebuilt static x86_64 Linux binary (runs on any distribution). Extract the archive, run \`sudo ./install.sh\` once to install the udev rule, then use \`./tufm3ctl info\`. Licensed under GPL-3.0-or-later."
+            --notes "Linux x86_64 download with the graphical interface and the command-line tool. Extract the archive and run \`sudo ./install.sh\`, then open **TUF M3 Gen II** from the application menu. See CHANGELOG.md for what is new. Licensed under GPL-3.0-or-later."

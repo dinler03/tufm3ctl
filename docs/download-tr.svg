@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56" role="img" aria-label="Linux için indir">
+  <rect width="300" height="56" rx="10" fill="#f5b326"/>
+  <path d="M34 16v18m-8-7 8 8 8-8M25 41h18" fill="none" stroke="#1b1505" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="168" y="34" text-anchor="middle" font-family="Ubuntu, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#1b1505">Linux için indir</text>
+</svg>

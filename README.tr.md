@@ -2,50 +2,76 @@
 
 [English](README.md)
 
-**ASUS TUF Gaming M3 Gen II** faresini (USB `0b05:1a9b`) Linux'ta yapılandırmak için Rust ile yazılmış bir komut satırı aracı. Fareyle doğrudan `hidraw` üzerinden konuşur; kernel modülü veya arka plan servisi gerekmez.
+**ASUS TUF Gaming M3 Gen II** faresini (USB `0b05:1a9b`) Linux'ta grafik arayüzden veya komut satırından ayarlayın. Rust ile yazılmıştır. Fareyle doğrudan `hidraw` üzerinden konuşur; kernel modülü veya arka plan servisi gerekmez.
+
+<a href="https://github.com/dinler03/tufm3ctl/releases/latest/download/tufm3ctl-linux-x86_64.tar.gz"><img src="docs/download-tr.svg" alt="Linux için indir" width="300" height="56"></a>
+
+x86_64. İndirdikten sonra çalıştırılacak üç komut için [Kurulum](#kurulum) bölümüne bakın.
+
+## Ekran görüntüleri
+
+![Aydınlatma sayfası](docs/screenshots/tr-lighting.png)
+
+![Tuş atama sayfası](docs/screenshots/tr-buttons.png)
+
+![Performans sayfası](docs/screenshots/tr-performance.png)
 
 ## Özellikler
 
-- DPI ön ayarları (4 slot, 100–8000, 50'şer adım)
-- Polling rate (125 / 250 / 500 / 1000 Hz)
-- Tuş yanıt süresi (debounce) ve açı yakalama
-- RGB aydınlatma: mod, renk ve parlaklık
-- Tuş atama (fare tuşu, klavye tuşu veya devre dışı)
+- DPI kademeleri (4 adet, 100–8000, 50'şer adım)
+- Yoklama hızı (125 / 250 / 500 / 1000 Hz)
+- Tıklama tepki süresi (debounce) ve açı yakalama
+- RGB aydınlatma: efekt, renk ve parlaklık, ekranda önizlemeli
+- Tuş atama: fare işlevi, klavye tuşu veya devre dışı
 - Fare üzerindeki profiller (3) ve ayarları fare belleğine kaydetme
-- Protokol araştırması için ham paket erişimi
+- İngilizce ve Türkçe grafik arayüz
+- Komut satırı aracı (protokol araştırması için ham paket erişimi dahil)
 
 ## Gereksinimler
 
-- `hidraw` ve `udev` olan bir Linux sistemi
-- Derlemek için Rust araç zinciri (edition 2024)
+- `hidraw` ve `udev` olan x86_64 Linux
+- Grafik arayüz: glibc 2.35 veya üstü (Ubuntu 22.04 ve sonrası ya da benzeri), OpenGL ve Wayland veya X11 masaüstü
+- Komut satırı aracı: ek gereksinimi yoktur (statik derlenmiştir)
 
 ## Kurulum
 
-### Derlenmiş dosya
+### Hazır paket
 
-[Releases](https://github.com/dinler03/tufm3ctl/releases) sayfasından `tufm3ctl-<sürüm>-linux-x86_64.tar.gz` dosyasını indirin. Statik bir dosyadır ve her x86_64 Linux dağıtımında çalışır.
+[Son sürümü indirin](https://github.com/dinler03/tufm3ctl/releases/latest/download/tufm3ctl-linux-x86_64.tar.gz), ardından:
 
 ```bash
-tar xzf tufm3ctl-*-linux-x86_64.tar.gz
+tar xzf tufm3ctl-linux-x86_64.tar.gz
 cd tufm3ctl-*-linux-x86_64
-sudo ./install.sh        # udev kuralını kurar (bir kez)
-./tufm3ctl info
+sudo ./install.sh
 ```
 
+Bu komut udev kuralını, iki programı (`/usr/local/bin` altına) ve uygulama menüsündeki **TUF M3 Gen II** girdisini kurar. Kaldırmak için `sudo ./install.sh --uninstall` çalıştırın.
+
+udev kuralı, oturum açmış kullanıcıya yalnızca farenin yapılandırma arayüzüne erişim verir; klavye ve imleç arayüzlerine dokunmaz. Sonrasında erişim hâlâ reddediliyorsa fareyi çıkarıp tekrar takın.
+
 ### Kaynaktan derleme
+
+Güncel kararlı bir Rust araç zinciri gerekir.
 
 ```bash
 git clone https://github.com/dinler03/tufm3ctl.git
 cd tufm3ctl
-cargo build --release
+cargo build --release --workspace
 sudo ./install.sh
 ```
 
-`install.sh`, oturum açmış kullanıcıya yalnızca farenin yapılandırma arayüzüne erişim veren bir udev kuralı kurar (klavye ve imleç arayüzlerine dokunmaz). Sonrasında erişim hâlâ reddediliyorsa fareyi çıkarıp tekrar takın.
+## Grafik arayüz
 
-Çalıştırılabilir dosya: `target/release/tufm3ctl`.
+Uygulama menüsünden **TUF M3 Gen II**'yi açın veya `tufm3ctl-gui` çalıştırın.
 
-## Kullanım
+- Bir tuşun işlevini değiştirmek için fare çiziminde o tuşa tıklayın.
+- Değişiklikler yalnızca **Uygula** (veya Ctrl+S) ile gönderilir.
+- **Fişten çekince kalsın** seçeneği ayarları farenin kendi belleğine kaydeder.
+- En az bir tuşun sol tık olarak kalması gerekir.
+
+Arayüz sistem dilinizi kullanır (Türkçe veya İngilizce); sağ üstten değiştirebilirsiniz. Profiller arayüzde 1–3, komut satırında 0–2 olarak numaralanır.
+
+## Komut satırı
 
 ```bash
 tufm3ctl info                                   # tüm mevcut ayarları göster
@@ -78,22 +104,27 @@ Varsayılan olarak her değişiklik fare belleğine de kaydedilir. Değişikliğ
 src/
   proto.rs    Saf protokol katmanı: 64 baytlık paketleri kurar/çözer, değerleri doğrular. I/O yok.
   device.rs   Yapılandırma arayüzünü sysfs üzerinden bulur, hidraw ile paket alışverişi yapar.
-  main.rs     İkisini birleştiren clap tabanlı komut satırı arayüzü.
+  config.rs   Bir profilin tamamını okur, yalnızca değişenleri geri yazar.
+  lib.rs      İki programın paylaştığı kütüphane.
+  main.rs     Komut satırı arayüzü (clap).
+gui/          Grafik arayüz (egui); komut satırı aracı küçük kalsın diye ayrı bir paket.
+packaging/    Uygulama menüsü girdisi ve simgesi.
 70-asus-tuf-m3-gen2.rules   Yapılandırma arayüzü için udev kuralı (uaccess)
-install.sh                  udev kuralını kurar
+install.sh                  kuralı, programları ve menü girdisini kurar
 ```
 
 Fare üç USB arayüzü sunar. 0 ve 1 numaralı arayüzler standart klavye ve imleçtir; **2 numaralı arayüz** yapılandırma için kullanılan, üreticiye özgü bir HID arayüzüdür (usage page `0xFF01`, 64 baytlık raporlar, rapor ID yok). `device.rs` bu arayüzü HID ID'si ve USB arayüz numarasıyla eşleştirerek bulur.
 
 Her istek 64 baytlık bir pakettir: little-endian 16 bitlik bir komut ve ardından parametreler. Fare tek bir 64 baytlık paketle yanıt verir; `0xAAFF` kodu hata veya uyku durumunu belirtir. Ayarlama komutları anlık durumu değiştirir; kalıcı hâle getirmek için ayrı bir kaydet komutu gönderilir.
 
-`proto.rs` yan etkisizdir, bu yüzden protokol katmanının tamamı donanım olmadan çalışan birim testleriyle kapsanır.
+`proto.rs` yan etkisizdir, `config.rs` içindeki değişiklik planlaması da saftır; ikisi de donanım olmadan çalışan birim testleriyle kapsanır.
 
 ## Geliştirme
 
 ```bash
-cargo build
-cargo test            # birim testleri, fare gerekmez
+cargo build --workspace
+cargo test --workspace   # birim testleri, fare gerekmez
+cargo run -p tufm3ctl-gui
 cargo test dpi_       # bir alt küme
 ```
 
@@ -105,9 +136,11 @@ tufm3ctl raw 12,03,00
 
 ## Durum
 
-Donanımda doğrulananlar: DPI, polling rate, debounce, açı yakalama, tuş atama ve static/breathing LED modları.
-Henüz doğrulanmayanlar: diğer LED modları ve profil geçişi.
+Donanımda doğrulananlar: DPI, yoklama hızı, debounce, açı yakalama, tuş atama, sabit ve nefes alma aydınlatması, profil geçişi.
+Henüz doğrulanmayanlar: diğer aydınlatma efektleri.
 Desteklenmeyenler: makrolar.
+
+Sürümler arasındaki değişiklikler için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 
 ## Sorumluluk reddi
 
@@ -121,4 +154,4 @@ Cihaz protokolü [libratbag](https://github.com/libratbag/libratbag) projesi tar
 
 [GNU Genel Kamu Lisansı v3.0 veya sonrası](LICENSE) (GPL-3.0-or-later) kapsamında lisanslanmıştır. Türkçe özet için [LICENSE.tr.md](LICENSE.tr.md) dosyasına bakın; hukuki olarak geçerli olan İngilizce metindir.
 
-Hazır binary içindeki üçüncü taraf kodların lisansları [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) dosyasında listelenmiştir.
+Hazır programlardaki üçüncü taraf kod ve yazı tiplerinin lisansları [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) dosyasında listelenmiştir.

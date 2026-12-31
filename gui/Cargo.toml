@@ -1,0 +1,12 @@
+[package]
+name = "tufm3ctl-gui"
+version = "0.2.0"
+edition = "2024"
+authors = ["dinler03"]
+description = "Graphical interface for tufm3ctl (ASUS TUF Gaming M3 Gen II)"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/dinler03/tufm3ctl"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+tufm3ctl = { path = ".." }

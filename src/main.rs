@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 dinler03
 
-mod device;
-mod proto;
-
 use clap::{Parser, Subcommand};
-use device::Mouse;
-use proto::*;
 use std::error::Error;
+use tufm3ctl::device::Mouse;
+use tufm3ctl::proto::*;
 
 type R<T = ()> = Result<T, Box<dyn Error>>;
 
 #[derive(Parser)]
-#[command(name = "tufm3ctl", version, about = "Linux configuration tool for the ASUS TUF Gaming M3 Gen II mouse")]
+#[command(
+    name = "tufm3ctl",
+    version,
+    about = "Linux configuration tool for the ASUS TUF Gaming M3 Gen II mouse"
+)]
 struct Cli {
     /// Do not write changes to the mouse's memory (temporary only)
     #[arg(long, global = true)]
@@ -89,9 +90,7 @@ fn main() {
 }
 
 fn xfer(m: &mut Mouse, req: Packet) -> R<Packet> {
-    let r = m.query(&req)?;
-    check(&r)?;
-    Ok(r)
+    Ok(m.xfer(&req)?)
 }
 
 fn commit(m: &mut Mouse, no_save: bool) -> R {
@@ -137,8 +136,11 @@ fn run() -> R {
             let s = parse_settings(&xfer(&mut m, req_get_settings())?)?;
             let l = parse_led(&xfer(&mut m, req_get_led())?)?;
             println!("Device     : {}", m.path.display());
-            println!("Profile    : {}  (active DPI slot: {})", p.profile,
-                p.dpi_slot.map_or("?".into(), |s| (s + 1).to_string()));
+            println!(
+                "Profile    : {}  (active DPI slot: {})",
+                p.profile,
+                p.dpi_slot.map_or("?".into(), |s| (s + 1).to_string())
+            );
             let f = |v: (u8, u8, u8)| format!("{}.{}.{}", v.0, v.1, v.2);
             println!("Firmware   : {} / {}", f(p.fw_primary), f(p.fw_secondary));
             for (i, d) in s.dpi.iter().enumerate() {
@@ -147,8 +149,14 @@ fn run() -> R {
             println!("Polling    : {} Hz", s.rate_hz);
             println!("Debounce   : {} ms", s.debounce_ms);
             println!("Snapping   : {}", if s.snapping { "on" } else { "off" });
-            println!("LED        : {} brightness={} color=#{:02x}{:02x}{:02x}",
-                l.mode.name(), l.brightness, l.rgb[0], l.rgb[1], l.rgb[2]);
+            println!(
+                "LED        : {} brightness={} color=#{:02x}{:02x}{:02x}",
+                l.mode.name(),
+                l.brightness,
+                l.rgb[0],
+                l.rgb[1],
+                l.rgb[2]
+            );
             println!("Buttons:");
             show_buttons(&mut m)?;
         }
@@ -176,11 +184,21 @@ fn run() -> R {
             commit(&mut m, ns)?;
             println!("angle snapping = {}", if on { "on" } else { "off" });
         }
-        Cmd::Led { mode, color, brightness } => {
+        Cmd::Led {
+            mode,
+            color,
+            brightness,
+        } => {
             let mut led = parse_led(&xfer(&mut m, req_get_led())?)?;
             if mode.is_none() && color.is_none() && brightness.is_none() {
-                println!("{} brightness={} color=#{:02x}{:02x}{:02x}",
-                    led.mode.name(), led.brightness, led.rgb[0], led.rgb[1], led.rgb[2]);
+                println!(
+                    "{} brightness={} color=#{:02x}{:02x}{:02x}",
+                    led.mode.name(),
+                    led.brightness,
+                    led.rgb[0],
+                    led.rgb[1],
+                    led.rgb[2]
+                );
                 return Ok(());
             }
             if let Some(mo) = mode {
@@ -197,16 +215,23 @@ fn run() -> R {
             println!("LED updated");
         }
         Cmd::Buttons { action: None } => show_buttons(&mut m)?,
-        Cmd::Buttons { action: Some(ButtonCmd::Set { button, target }) } => {
+        Cmd::Buttons {
+            action: Some(ButtonCmd::Set { button, target }),
+        } => {
             let (_, code) = find_button(&button)?;
             let dst = parse_target(&target).ok_or("unknown target")?;
             xfer(&mut m, req_set_button(code, dst))?;
             commit(&mut m, ns)?;
             println!("{button} -> {}", describe(dst));
         }
-        Cmd::Buttons { action: Some(ButtonCmd::Reset) } => {
+        Cmd::Buttons {
+            action: Some(ButtonCmd::Reset),
+        } => {
             for (_, code) in BUTTONS {
-                let dst = Binding { code, kind: ActionKind::Button };
+                let dst = Binding {
+                    code,
+                    kind: ActionKind::Button,
+                };
                 xfer(&mut m, req_set_button(code, dst))?;
             }
             commit(&mut m, ns)?;
@@ -237,7 +262,13 @@ fn run() -> R {
             p[..bytes.len()].copy_from_slice(&bytes);
             let r = m.query(&p)?;
             for row in r.chunks(16) {
-                println!("{}", row.iter().map(|b| format!("{b:02x}")).collect::<Vec<_>>().join(" "));
+                println!(
+                    "{}",
+                    row.iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                );
             }
         }
     }

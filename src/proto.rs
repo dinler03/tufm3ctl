@@ -48,7 +48,10 @@ pub enum ProtoError {
 impl fmt::Display for ProtoError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::DeviceError => write!(f, "the mouse returned an error (it may be asleep or disconnected)"),
+            Self::DeviceError => write!(
+                f,
+                "the mouse returned an error (it may be asleep or disconnected)"
+            ),
             Self::OutOfRange(w) => write!(f, "value out of range: {w}"),
             Self::Malformed(w) => write!(f, "invalid response: {w}"),
         }
@@ -77,7 +80,7 @@ fn u16_at(p: &Packet, off: usize) -> u16 {
     u16::from_le_bytes([p[off], p[off + 1]])
 }
 
-// ---------------------------------------------------------------- profil
+// ---------------------------------------------------------------- profile
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct ProfileInfo {
@@ -105,7 +108,7 @@ pub fn parse_profile(r: &Packet) -> Result<ProfileInfo, ProtoError> {
 
 pub fn req_set_profile(index: u8) -> Result<Packet, ProtoError> {
     if index >= NUM_PROFILES {
-        return Err(ProtoError::OutOfRange("profil 0..=2"));
+        return Err(ProtoError::OutOfRange("profile 0..=2"));
     }
     Ok(request(CMD_SET_PROFILE, &[index]))
 }
@@ -114,9 +117,9 @@ pub fn req_save() -> Packet {
     request(CMD_SAVE, &[])
 }
 
-// --------------------------------------------------------------- ayarlar
+// --------------------------------------------------------------- settings
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Settings {
     pub dpi: [u32; DPI_SLOTS],
     pub rate_hz: u32,
@@ -140,7 +143,12 @@ pub fn parse_settings(r: &Packet) -> Result<Settings, ProtoError> {
     let deb = *DEBOUNCE_MS
         .get(u16_at(r, 14) as usize)
         .ok_or(ProtoError::Malformed("debounce indeksi"))?;
-    Ok(Settings { dpi, rate_hz: rate, debounce_ms: deb, snapping: u16_at(r, 16) != 0 })
+    Ok(Settings {
+        dpi,
+        rate_hz: rate,
+        debounce_ms: deb,
+        snapping: u16_at(r, 16) != 0,
+    })
 }
 
 fn set_field(field: u8, value: u16) -> Packet {
@@ -153,7 +161,7 @@ pub fn req_set_dpi(slot: usize, dpi: u32) -> Result<Packet, ProtoError> {
     if slot >= DPI_SLOTS {
         return Err(ProtoError::OutOfRange("DPI slot 1..=4"));
     }
-    if !(DPI_MIN..=DPI_MAX).contains(&dpi) || dpi % DPI_STEP != 0 {
+    if !(DPI_MIN..=DPI_MAX).contains(&dpi) || !dpi.is_multiple_of(DPI_STEP) {
         return Err(ProtoError::OutOfRange("DPI 100..=8000, multiple of 50"));
     }
     Ok(set_field(slot as u8, ((dpi - DPI_STEP) / DPI_STEP) as u16))
@@ -194,21 +202,34 @@ pub enum LedMode {
 
 impl LedMode {
     pub const ALL: [LedMode; 7] = [
-        Self::Static, Self::Breathing, Self::Cycle, Self::Rainbow,
-        Self::Reactive, Self::Custom, Self::Battery,
+        Self::Static,
+        Self::Breathing,
+        Self::Cycle,
+        Self::Rainbow,
+        Self::Reactive,
+        Self::Custom,
+        Self::Battery,
     ];
     pub fn from_u8(v: u8) -> Option<Self> {
         Self::ALL.get(v as usize).copied()
     }
     pub fn name(self) -> &'static str {
-        ["static", "breathing", "cycle", "rainbow", "reactive", "custom", "battery"][self as usize]
+        [
+            "static",
+            "breathing",
+            "cycle",
+            "rainbow",
+            "reactive",
+            "custom",
+            "battery",
+        ][self as usize]
     }
     pub fn from_name(s: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|m| m.name() == s)
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Led {
     pub mode: LedMode,
     /// 0..=100 (percent; this model does not use 0-4)
@@ -235,7 +256,15 @@ pub fn req_set_led(led: &Led) -> Result<Packet, ProtoError> {
     }
     Ok(request(
         CMD_SET_LED,
-        &[0, 0, led.mode as u8, led.brightness, led.rgb[0], led.rgb[1], led.rgb[2]],
+        &[
+            0,
+            0,
+            led.mode as u8,
+            led.brightness,
+            led.rgb[0],
+            led.rgb[1],
+            led.rgb[2],
+        ],
     ))
 }
 
@@ -265,7 +294,10 @@ pub struct Binding {
     pub kind: ActionKind,
 }
 
-pub const DISABLED: Binding = Binding { code: 0xff, kind: ActionKind::Button };
+pub const DISABLED: Binding = Binding {
+    code: 0xff,
+    kind: ActionKind::Button,
+};
 
 /// Mouse/special action targets (kind = Button).
 pub const BUTTON_TARGETS: [(&str, u8); 11] = [
@@ -293,7 +325,11 @@ pub fn parse_buttons(r: &Packet) -> Result<[Binding; NUM_BUTTONS], ProtoError> {
         let (code, kind) = (r[4 + i * 2], r[5 + i * 2]);
         *b = Binding {
             code,
-            kind: if kind == 0 { ActionKind::Key } else { ActionKind::Button },
+            kind: if kind == 0 {
+                ActionKind::Key
+            } else {
+                ActionKind::Button
+            },
         };
     }
     Ok(out)
@@ -302,7 +338,10 @@ pub fn parse_buttons(r: &Packet) -> Result<[Binding; NUM_BUTTONS], ProtoError> {
 /// `src_code`: ASUS code of the physical button, `dst`: the new action.
 pub fn req_set_button(src_code: u8, dst: Binding) -> Packet {
     // params[2]=source, [3]=1 (physical button), [4]=target code, [5]=target kind
-    request(CMD_SET_BUTTON, &[0, 0, src_code, 1, dst.code, dst.kind as u8])
+    request(
+        CMD_SET_BUTTON,
+        &[0, 0, src_code, 1, dst.code, dst.kind as u8],
+    )
 }
 
 /// Keyboard keys: (name, ASUS code == HID usage), limited to codes known to be valid.
@@ -317,31 +356,58 @@ pub fn key_code(name: &str) -> Option<u8> {
             _ => None,
         };
     }
-    if let Some(f) = n.strip_prefix('f').and_then(|x| x.parse::<u8>().ok()) {
-        if (1..=12).contains(&f) {
-            return Some(0x3a + f - 1);
-        }
+    if let Some(f) = n.strip_prefix('f').and_then(|x| x.parse::<u8>().ok())
+        && (1..=12).contains(&f)
+    {
+        return Some(0x3a + f - 1);
     }
     Some(match n.as_str() {
-        "enter" => 0x28, "esc" => 0x29, "backspace" => 0x2a, "tab" => 0x2b,
-        "space" => 0x2c, "minus" => 0x2d, "grave" => 0x35,
-        "home" => 0x4a, "pageup" => 0x4b, "delete" => 0x4c, "pagedown" => 0x4e,
-        "right" => 0x4f, "left" => 0x50, "down" => 0x51, "up" => 0x52,
+        "enter" => 0x28,
+        "esc" => 0x29,
+        "backspace" => 0x2a,
+        "tab" => 0x2b,
+        "space" => 0x2c,
+        "minus" => 0x2d,
+        "grave" => 0x35,
+        "home" => 0x4a,
+        "pageup" => 0x4b,
+        "delete" => 0x4c,
+        "pagedown" => 0x4e,
+        "right" => 0x4f,
+        "left" => 0x50,
+        "down" => 0x51,
+        "up" => 0x52,
         _ => return None,
     })
 }
 
 pub fn key_name(code: u8) -> Option<String> {
     const NAMED: [&str; 15] = [
-        "enter", "esc", "backspace", "tab", "space", "minus", "grave", "home",
-        "pageup", "delete", "pagedown", "right", "left", "down", "up",
+        "enter",
+        "esc",
+        "backspace",
+        "tab",
+        "space",
+        "minus",
+        "grave",
+        "home",
+        "pageup",
+        "delete",
+        "pagedown",
+        "right",
+        "left",
+        "down",
+        "up",
     ];
     match code {
         0x04..=0x1d => Some(((b'a' + code - 0x04) as char).to_string()),
         0x1e..=0x26 => Some(((b'1' + code - 0x1e) as char).to_string()),
         0x27 => Some("0".into()),
         0x3a..=0x45 => Some(format!("f{}", code - 0x3a + 1)),
-        _ => NAMED.iter().find(|n| key_code(n) == Some(code)).map(|s| s.to_string()),
+        _ => NAMED
+            .iter()
+            .find(|n| key_code(n) == Some(code))
+            .map(|s| s.to_string()),
     }
 }
 
@@ -371,12 +437,18 @@ pub fn parse_target(s: &str) -> Option<Binding> {
             Some(h) => u8::from_str_radix(h, 16).ok()?,
             None => key_code(k)?,
         };
-        return Some(Binding { code, kind: ActionKind::Key });
+        return Some(Binding {
+            code,
+            kind: ActionKind::Key,
+        });
     }
     BUTTON_TARGETS
         .iter()
         .find(|(n, _)| *n == s)
-        .map(|(_, c)| Binding { code: *c, kind: ActionKind::Button })
+        .map(|(_, c)| Binding {
+            code: *c,
+            kind: ActionKind::Button,
+        })
 }
 
 #[cfg(test)]
@@ -394,7 +466,12 @@ mod tests {
     #[test]
     fn request_layout_matches_reference() {
         // SET_LED = 0x2851 -> bytes 0x51,0x28; params[0]=index, [2]=mode ...
-        let p = req_set_led(&Led { mode: LedMode::Breathing, brightness: 60, rgb: [1, 2, 3] }).unwrap();
+        let p = req_set_led(&Led {
+            mode: LedMode::Breathing,
+            brightness: 60,
+            rgb: [1, 2, 3],
+        })
+        .unwrap();
         assert_eq!(&p[..9], &[0x51, 0x28, 0, 0, 1, 60, 1, 2, 3]);
     }
 
@@ -402,7 +479,15 @@ mod tests {
     fn dpi_roundtrip() {
         let p = req_set_dpi(2, 800).unwrap();
         assert_eq!(&p[..6], &[0x51, 0x31, 2, 0, 15, 0]);
-        let r = resp(&[(4, 7), (6, 15), (8, 31), (10, 63), (12, 3), (14, 2), (16, 1)]);
+        let r = resp(&[
+            (4, 7),
+            (6, 15),
+            (8, 31),
+            (10, 63),
+            (12, 3),
+            (14, 2),
+            (16, 1),
+        ]);
         let s = parse_settings(&r).unwrap();
         assert_eq!(s.dpi, [400, 800, 1600, 3200]);
         assert_eq!((s.rate_hz, s.debounce_ms, s.snapping), (1000, 12, true));
@@ -458,6 +543,9 @@ mod tests {
     fn profile_parse() {
         let r = resp(&[(10, 1), (11, 3), (15, 1), (14, 2), (13, 3)]);
         let p = parse_profile(&r).unwrap();
-        assert_eq!((p.profile, p.dpi_slot, p.fw_primary), (1, Some(2), (1, 2, 3)));
+        assert_eq!(
+            (p.profile, p.dpi_slot, p.fw_primary),
+            (1, Some(2), (1, 2, 3))
+        );
     }
 }
