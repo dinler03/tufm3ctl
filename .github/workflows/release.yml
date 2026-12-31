@@ -17,7 +17,7 @@ jobs:
     # An older runner keeps the graphical interface usable on older distributions (glibc).
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Rust
         run: |
